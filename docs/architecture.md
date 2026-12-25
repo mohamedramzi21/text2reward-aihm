@@ -1,64 +1,52 @@
-# Architecture technique proposée
+# Architecture
+
+```text
+consigne -> generation (LLM) -> récompense C --+
+                                               |
+          reward/baselines.py : A et B --------+--> environment (reward_fn) --> PPO --> évaluation
+```
 
 ## Modules
 
-- `environment` : GridWorld, état observable, actions et transitions.
-- `reward.schema` : schéma versionné des composantes autorisées et validation des types, bornes et noms.
-- `reward.engine` : calcul déterministe de la récompense à partir d’une spécification valide et d’une transition.
-- `generation` : interface commune entre générateur simulé et fournisseur LLM.
-- `training` : entraînement PPO, sauvegarde de configuration et de checkpoints.
-- `evaluation` : évaluation sur des épisodes et graines distincts, export des métriques.
-- `ui` : formulaire de consigne, visualisation de la spécification, lancement et comparaison des expériences.
+| Module | Rôle |
+|---|---|
+| `environment/gridworld.py` | grille, transitions, fin d'épisode, split train / test |
+| `reward/baselines.py` | récompenses A (sparse) et B (dense manuelle) |
+| `generation/` | prompt, appel au LLM, exécution protégée, correction par retour d'exécution |
+| `variation/` | tests de propriétés et correction par contre-exemples |
+| `run_llm.py` | enchaîne toute la partie LLM |
 
-## Contrat de génération
+L'entraînement et l'évaluation restent à écrire. Leur protocole est fixé dans `interfaces.md`.
 
-Le modèle doit retourner un objet structuré, par exemple :
+## Choix de conception
 
-```json
-{
-  "version": 1,
-  "goal": "atteindre la cible en évitant les obstacles",
-  "components": [
-    {"name": "progress_to_goal", "weight": 1.0},
-    {"name": "collision_penalty", "weight": -1.0},
-    {"name": "step_cost", "weight": -0.02}
-  ],
-  "explanation": "Favorise la progression, pénalise les collisions et les détours."
-}
-```
+**Le LLM écrit du code Python.** C'est l'idée centrale du papier : une récompense libre, pas des poids à choisir
+dans une liste fermée. En contrepartie, le code est vérifié et exécuté dans un processus séparé avant usage.
 
-L’exemple illustre le format; les noms et limites définitifs seront fixés après l’implémentation de l’environnement. Le validateur rejette les clés inconnues, les valeurs non finies, les poids hors limites et les composantes indisponibles dans l’environnement. Le calcul de récompense reste dans le code du projet.
+**La récompense est injectée dans l'environnement.** `GridWorldEnv(reward_fn=...)` ne connaît ni A, ni B, ni C :
+la récompense est la seule différence entre les conditions.
 
-## Choix techniques de départ
+**Grille en quatre pièces.** Les murs séparent quatre pièces reliées par quatre portes. Les 40 cases libres
+donnent 1560 paires (départ, cible) : 1248 pour `train`, 312 pour `test`. Toutes sont réalisables, en 12 pas au
+plus par le plus court chemin. Dans 296 paires (19 %), ce chemin est plus long que la distance de Manhattan : l'agent
+doit faire un détour par une porte.
 
-- Python pour l’environnement, l’entraînement et l’évaluation.
-- Gymnasium comme interface d’environnement.
-- Stable-Baselines3 avec PPO si compatible avec l’environnement retenu.
-- Streamlit pour une interface de démonstration rapide.
-- JSON pour la spécification et les résultats échangeables.
-
-Ces choix sont des propositions de départ; vérifier les versions compatibles au moment de créer l’environnement logiciel.
-
-## Structure du dépôt visée
+**La récompense B utilise le plus court chemin.** Dans le papier, la référence est une récompense écrite par des
+experts. Une experte qui connaît la grille tient compte des murs :
 
 ```text
-text2reward/
-├── README.md
-├── ROADMAP.md
-├── pyproject.toml
-├── .env.example
-├── docs/
-│   ├── architecture.md
-│   └── experiment-protocol.md
-├── src/text2reward/
-│   ├── environment/
-│   ├── reward/
-│   ├── generation/
-│   ├── training/
-│   └── evaluation/
-├── app/
-├── configs/
-└── results/
+B = 1.0 * (d(s) - d(s')) + 10 [arrivée] - 1 [collision] - 0.1
 ```
 
-Les sorties lourdes d’entraînement, secrets et checkpoints ne sont pas versionnés. Le projet doit garder des fichiers de configuration, les scripts de reproduction et des résultats agrégés légers.
+où d est la longueur du plus court chemin jusqu'à la cible. Les poids sont fixés avant tout entraînement. Les
+récompenses générées utilisent aussi le plus court chemin : B et C ont donc une forme proche, à prendre en compte
+dans l'analyse.
+
+## Vérifications (`tests/test_env.py`)
+
+- contrat Gymnasium et stable-baselines3 ;
+- aucune paire commune entre `train` et `test`, tirage dans le bon split, reproductibilité par graine ;
+- collisions, arrivée, limite de pas ;
+- toutes les paires sont réalisables par le plus court chemin ;
+- valeurs de A et B, et propriétés de B ;
+- les 11 récompenses générées restent valides sur cette grille.

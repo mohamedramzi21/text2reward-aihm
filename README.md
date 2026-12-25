@@ -1,57 +1,57 @@
-# Text2Reward – génération de récompenses pour l’apprentissage par renforcement
+# Text2Reward : une récompense écrite par un LLM, à petite échelle
 
-> Projet académique inspiré de « Text2Reward: Reward Shaping with Language Models for Reinforcement Learning » (ICLR 2024).
+> Projet académique (Interactive Robot Learning, Sorbonne Université) inspiré de « Text2Reward: Reward Shaping
+> with Language Models for Reinforcement Learning » (Xie et al., ICLR 2024).
 
-## Idée
+## Question
 
-L’utilisateur décrit en langage naturel le comportement souhaité pour un agent. Le système transforme cette consigne en une récompense dense, vérifiable et interprétable, puis entraîne un agent de reinforcement learning dans un environnement simulé.
+Une récompense dense écrite par un LLM à partir d'une phrase entraîne-t-elle un agent aussi bien qu'une
+récompense dense écrite à la main ?
 
-Exemple : « atteindre la case verte en évitant les obstacles ». Le générateur propose des composantes de récompense telles que la progression vers la cible, une pénalité de collision et un coût par étape. Ces composantes sont calculées à partir de l’état explicite de l’environnement.
+Un agent se déplace dans une grille 7 x 7 divisée en quatre pièces et doit atteindre une cible en 40 pas au plus.
+La même politique (PPO) est entraînée avec trois récompenses :
 
-## Objectif du projet
+| Condition | Récompense | Emplacement |
+|---|---|---|
+| A, sparse | 1 à l'arrivée, 0 sinon | `reward/baselines.py`, `sparse_reward` |
+| B, dense manuelle | écrite à la main, équivalent de l'« Oracle » du papier | `reward/baselines.py`, `dense_manual_reward` |
+| C, générée | fonction Python écrite par le LLM | `results/generated/<run_id>/reward.py` |
 
-Construire et évaluer un prototype pédagogique qui montre comment une consigne textuelle peut guider la conception d’une fonction de récompense et l’apprentissage d’une politique.
+Variation du projet, absente du papier : des tests automatiques vérifient le comportement encouragé par la
+récompense et renvoient des contre-exemples au LLM (voir [`docs/llm-reward.md`](docs/llm-reward.md)).
 
-### Périmètre du MVP
+Le projet reproduit le mécanisme de Text2Reward, pas ses expériences robotiques.
 
-- Un environnement 2D déterministe de type GridWorld, avec cible, obstacles et état observable.
-- Une interface légère pour saisir l’objectif et visualiser la récompense proposée.
-- Un générateur interchangeable : mode simulé pour les démonstrations reproductibles, puis fournisseur LLM configurable.
-- Une représentation structurée des récompenses, avec opérations autorisées et paramètres validés.
-- Un entraînement PPO et une comparaison avec une récompense clairsemée et une récompense dense conçue à la main.
-- Des résultats reproductibles : taux de réussite, longueur des épisodes et courbe d’apprentissage.
+## Installation
 
-Le MVP ne reproduit pas les expériences robotiques de l’article. Il en reprend le pipeline central à une échelle adaptée à un projet académique.
-
-## Architecture envisagée
-
-```text
-Consigne en langage naturel
-            │
-            ▼
-Générateur de spécification ──► Validation des champs et des poids
-            │                                      │
-            ▼                                      ▼
-Environnement GridWorld ◄── Calculateur de récompense structurée
-            │
-            ▼
-Entraînement PPO ──► Évaluation et comparaison des résultats
+```bat
+conda create -n t2r python=3.11
+conda activate t2r
+pip install -r requirements.txt
+pip install -e .
 ```
 
-Le générateur retourne une spécification JSON versionnée plutôt que du Python arbitraire. Un calculateur contrôlé interprète une liste fermée de composantes de récompense. Cela rend l’exécution plus prévisible et permet de vérifier la sortie du modèle avant l’entraînement.
+Une clé API n'est nécessaire que pour générer de nouvelles récompenses : copier `.env.example` en `.env` et y
+mettre sa clé. Le fichier `.env` n'est jamais versionné.
 
-## Installation et lancement
+## Utilisation
 
-Les commandes seront renseignées avec la première version exécutable. La configuration du fournisseur LLM utilisera des variables d’environnement; aucune clé API ne devra être enregistrée dans Git.
+```bat
+python -m pytest tests
+python -m text2reward.environment.gridworld
+python -m text2reward.run_llm --n-samples 5
+```
 
-## Feuille de route
+La première commande lance les tests, sans clé API. La deuxième affiche la grille. La troisième génère cinq
+récompenses avec le LLM, les vérifie et les corrige si besoin.
 
-Voir [`ROADMAP.md`](ROADMAP.md) pour les phases, livrables et critères de réussite.
+## Documentation
+
+- [`docs/interfaces.md`](docs/interfaces.md) : contrat entre l'environnement, les récompenses et l'entraînement
+- [`docs/architecture.md`](docs/architecture.md) : modules et choix de conception
+- [`docs/llm-reward.md`](docs/llm-reward.md) et [`docs/llm-results.md`](docs/llm-results.md) : partie LLM et résultats
+- [`ROADMAP.md`](ROADMAP.md) : avancement
 
 ## Référence
 
 Tianbao Xie et al., [Text2Reward: Reward Shaping with Language Models for Reinforcement Learning](https://proceedings.iclr.cc/paper_files/paper/2024/file/9941833e8327910ef25daeb9005e4748-Paper-Conference.pdf), ICLR 2024.
-
-## Licence
-
-À choisir avant publication du dépôt (MIT est adaptée à un prototype pédagogique si les dépendances et contributions le permettent).

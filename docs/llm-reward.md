@@ -37,8 +37,9 @@ En cas d'échec, jusqu'à 3 contre-exemples chiffrés par propriété sont renvo
 partent de la même génération : seule cette étape les sépare. Si C passe déjà les tests, les deux codes
 sont identiques et aucune différence de réussite n'est attendue.
 
-Limites : ces propriétés sont nécessaires mais ne garantissent pas une bonne politique. Les murs sont ceux
-de `sandbox.py`, pas ceux de l'environnement final.
+Limites : ces propriétés sont nécessaires mais ne garantissent pas une bonne politique. Pendant la correction,
+les murs sont ceux de `sandbox.py`, pas ceux de l'environnement. `tests/test_env.py` vérifie ensuite que les
+récompenses générées respectent aussi les propriétés sur la grille de l'environnement.
 
 ## Commandes
 
