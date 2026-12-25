@@ -1,0 +1,14 @@
+{
+  "initial_ok": false,
+  "final_ok": true,
+  "n_corrections": 1,
+  "max_attempts": 3,
+  "input_tokens": 2634,
+  "output_tokens": 1202,
+  "errors_per_attempt": [
+    [
+      "Forbidden import from 'collections' (only math and numpy are allowed)"
+    ],
+    []
+  ]
+}

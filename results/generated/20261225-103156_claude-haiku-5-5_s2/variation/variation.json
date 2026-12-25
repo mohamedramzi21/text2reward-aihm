@@ -1,0 +1,31 @@
+{
+  "initial_ok": true,
+  "final_ok": true,
+  "n_corrections": 0,
+  "kept_attempt": 0,
+  "max_attempts": 3,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "attempts": [
+    {
+      "errors": [],
+      "properties": {
+        "finite": {
+          "checked": 6560,
+          "violations": 0,
+          "counterexamples": []
+        },
+        "progress": {
+          "checked": 2497,
+          "violations": 0,
+          "counterexamples": []
+        },
+        "collision": {
+          "checked": 4328,
+          "violations": 0,
+          "counterexamples": []
+        }
+      }
+    }
+  ]
+}

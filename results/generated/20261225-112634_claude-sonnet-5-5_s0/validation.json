@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "errors": [],
+  "values": {
+    "move_closer": 0.4749999999999999,
+    "move_away": -0.5199999999999998,
+    "hit_wall": -1.03,
+    "hit_border": -1.0199999999999998,
+    "reach_goal": 10.45,
+    "last_step": 0.4749999999999999
+  },
+  "ms_per_call": 0.0384
+}

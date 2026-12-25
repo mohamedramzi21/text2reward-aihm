@@ -1,0 +1,5 @@
+I executed your reward function in the code interpreter and it failed with the following errors:
+
+- Forbidden import from 'collections' (only math and numpy are allowed)
+
+Please fix the code. Keep the same signature and the same task, and put the complete corrected function, with its imports, in a single ```python code block.
