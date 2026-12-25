@@ -9,7 +9,7 @@ avant tout entraînement, on vérifie que le code généré
     5. répond assez vite pour l'entraînement.
 Le tout tourne dans un processus séparé avec un timeout (boucle infinie = échec, pas blocage).
 
-Les messages d'erreur sont en anglais : ils seront renvoyés au LLM pour correction (étape suivante).
+Les messages d'erreur sont en anglais : ils seront renvoyés au LLM pour correction (repair.py).
 
 Usage :
     python -m text2reward.generation.sandbox results/generated/<run_id>
@@ -23,6 +23,7 @@ import json
 import math
 import multiprocessing as mp
 import queue
+import sys
 import time
 import traceback
 from pathlib import Path
@@ -152,9 +153,12 @@ def build_test_transitions() -> dict:
 
 # --------------------------------------------------------------------------- exécution des vérifications
 
-def _short_traceback(max_lines: int = 6) -> str:
-    lines = traceback.format_exc().strip().splitlines()
-    return "\n".join(lines[-max_lines:])
+def _short_traceback() -> str:
+    """Résume l'exception en cours, en ne gardant que les lignes du code généré (pas nos chemins locaux)."""
+    exc_type, exc_value, exc_tb = sys.exc_info()
+    frames = [f for f in traceback.extract_tb(exc_tb) if f.filename == "<generated_reward>"]
+    where = ", ".join(f"line {f.lineno} in {f.name}" for f in frames) or "no line information"
+    return f"{exc_type.__name__}: {exc_value} ({where})"
 
 
 def run_checks(source: str) -> dict:
@@ -166,7 +170,7 @@ def run_checks(source: str) -> dict:
         report["errors"] = str(error).splitlines()
         return report
     except Exception:
-        report["errors"] = [f"Error while loading the code:\n{_short_traceback()}"]
+        report["errors"] = [f"Error while loading the code: {_short_traceback()}"]
         return report
 
     transitions = build_test_transitions()
@@ -176,7 +180,7 @@ def run_checks(source: str) -> dict:
             first = function(state, action, next_state, info)
             second = function(state, action, next_state, info)
         except Exception:
-            report["errors"].append(f"[{name}] exception raised:\n{_short_traceback()}")
+            report["errors"].append(f"[{name}] exception raised: {_short_traceback()}")
             continue
         if (state, next_state, info) != snapshot:
             report["errors"].append(f"[{name}] the function modified its inputs (it must be pure)")
@@ -206,30 +210,40 @@ def run_checks(source: str) -> dict:
     return report
 
 
-def _worker(source: str, results) -> None:
+def _worker(check, source: str, results) -> None:
     try:
-        results.put(run_checks(source))
+        results.put(check(source))
     except BaseException as error:  # dernier filet de sécurité dans le processus fils
         results.put({"ok": False, "errors": [f"{type(error).__name__}: {error}"], "values": {}, "ms_per_call": None})
 
 
-def validate_source(source: str, timeout_s: float = DEFAULT_TIMEOUT_S) -> dict:
-    """Lance run_checks dans un processus séparé, avec un timeout."""
+def validate_source(source: str, timeout_s: float = DEFAULT_TIMEOUT_S, check=run_checks) -> dict:
+    """Lance check(source) dans un processus séparé, avec un timeout (check : fonction de module)."""
     context = mp.get_context("spawn")
     results = context.Queue()
-    process = context.Process(target=_worker, args=(source, results))
+    process = context.Process(target=_worker, args=(check, source, results))
     process.start()
-    process.join(timeout_s)
+    deadline = time.monotonic() + timeout_s
+    report = None
+    while report is None and time.monotonic() < deadline:
+        alive = process.is_alive()  # lu avant get : un résultat envoyé juste avant la fin n'est pas perdu
+        try:
+            report = results.get(timeout=0.2 if alive else 2)
+        except queue.Empty:
+            if not alive:
+                break
+    if report is None:
+        if process.is_alive():
+            error = f"Timeout: no answer after {timeout_s:.0f} s (infinite loop?)"
+        else:
+            error = f"The checking process crashed (exit code {process.exitcode})"
+        report = {"ok": False, "errors": [error], "values": {}, "ms_per_call": None}
+    if process.is_alive():
+        process.join(2)
     if process.is_alive():
         process.terminate()
-        process.join()
-        return {"ok": False, "errors": [f"Timeout: no answer after {timeout_s:.0f} s (infinite loop?)"],
-                "values": {}, "ms_per_call": None}
-    try:
-        return results.get(timeout=2)
-    except queue.Empty:
-        return {"ok": False, "errors": [f"The checking process crashed (exit code {process.exitcode})"],
-                "values": {}, "ms_per_call": None}
+    process.join()
+    return report
 
 
 def validate_run(run_dir) -> dict:

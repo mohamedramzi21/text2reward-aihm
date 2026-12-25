@@ -41,13 +41,14 @@ def extract_reward_code(response_text: str) -> str:
     return candidates[-1] + "\n"
 
 
-def call_llm(prompt: str, model: str, max_tokens: int, temperature: float | None) -> tuple[str, dict]:
-    """Envoie le prompt au LLM et retourne (texte de la réponse, métadonnées d'usage)."""
+def call_llm(prompt: str | list[dict], model: str, max_tokens: int, temperature: float | None) -> tuple[str, dict]:
+    """Envoie un prompt (ou une conversation) au LLM et retourne (texte de la réponse, métadonnées d'usage)."""
+    messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
     client = anthropic.Anthropic()
     kwargs = {
         "model": model,
         "max_tokens": max_tokens,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": messages,
     }
     if temperature is not None:
         kwargs["temperature"] = temperature
