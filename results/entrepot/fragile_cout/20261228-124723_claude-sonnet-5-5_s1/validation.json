@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "errors": [],
+  "values": {
+    "move_closer": 0.25,
+    "move_away": 0.25,
+    "hit_rack": -0.25,
+    "enter_rough": -2.75,
+    "take_detour": 0.25,
+    "reach_goal": 10.25
+  },
+  "ms_per_call": 0.0003
+}

@@ -1,0 +1,11 @@
+{
+  "initial_ok": true,
+  "final_ok": true,
+  "n_corrections": 0,
+  "max_attempts": 3,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "errors_per_attempt": [
+    []
+  ]
+}
