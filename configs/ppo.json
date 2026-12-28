@@ -1,0 +1,14 @@
+{
+  "n_envs": 8,
+  "ppo": {
+    "n_steps": 128,
+    "batch_size": 128,
+    "n_epochs": 6,
+    "learning_rate": 0.0007,
+    "gamma": 0.98,
+    "ent_coef": 0.01
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "grille": {"total_steps": 819200, "eval_every": 20480},
+  "entrepot": {"total_steps": 65536, "eval_every": 4096}
+}
