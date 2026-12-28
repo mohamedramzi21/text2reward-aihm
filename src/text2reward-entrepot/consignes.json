@@ -1,0 +1,14 @@
+{
+  "express": {
+    "titre": "Livraison express",
+    "consigne": "Livre le colis au plus vite, même si tu dois traverser le sol irrégulier."
+  },
+  "fragile": {
+    "titre": "Colis fragile",
+    "consigne": "Livre le colis en évitant le sol irrégulier, même si le trajet est plus long."
+  },
+  "premier_essai": {
+    "titre": "Colis fragile · avant correction",
+    "consigne": "Livre le colis en évitant le sol irrégulier, même si le trajet est plus long."
+  }
+}
