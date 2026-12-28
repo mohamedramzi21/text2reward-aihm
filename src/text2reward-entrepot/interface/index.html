@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>Text2Reward · Entrepôt</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <a class="brand" href="#simulation" aria-label="Text2Reward, simulation">
+        <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <path fill="#285de6" d="M17 1a2 2 0 0 1 2 0l14 7.6a2 2 0 0 1 1 1.8v15.2a2 2 0 0 1-1 1.8L19 35a2 2 0 0 1-2 0L3 27.4a2 2 0 0 1-1-1.8V10.4a2 2 0 0 1 1-1.8z"/>
+          <path fill="#1846c2" d="m18 18 16-8v15.6a2 2 0 0 1-1 1.8L18 35z"/>
+          <path fill="none" stroke="#fff" stroke-width="2.45" stroke-linejoin="round" d="m1 9 17 9 17-9M18 18v18M10 4l16 9v7"/>
+        </svg>
+        Text2Reward
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="#simulation"><i data-icon="route"></i>Simulation</a>
+        <a href="#resultats"><i data-icon="chart"></i>Résultats</a>
+        <a href="#methode"><i data-icon="book"></i>Méthode</a>
+      </nav>
+      <button class="outline" id="download"><i data-icon="download"></i>Exporter <span class="wide">en CSV</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="simulation">
+      <div class="heading">
+        <h1>Livraison en entrepôt</h1>
+        <div class="selects">
+          <label><i data-icon="map"></i><select id="plan" aria-label="Plan de test"></select><i data-icon="down"></i></label>
+          <label><i data-icon="arrows"></i><select id="dock" aria-label="Quais de départ et d’arrivée"></select><i data-icon="down"></i></label>
+          <label><i data-icon="shuffle"></i><select id="seed" aria-label="Graine aléatoire"></select><i data-icon="down"></i></label>
+        </div>
+      </div>
+      <div class="cards" id="robots"></div>
+      <div class="legend">
+        <span><i class="swatch rough"></i>Sol irrégulier</span>
+        <span><i data-icon="flag"></i>Quai de livraison</span>
+        <span><i class="swatch trail"></i>Trajet de l’agent</span>
+      </div>
+      <div id="playback" class="panel">
+        <button id="play" class="primary"></button>
+        <button id="reset" class="bare" aria-label="Retour au départ" title="Retour au départ"><i data-icon="reset"></i></button>
+        <div class="timeline">
+          <button class="bare" id="prev" aria-label="Pas précédent" title="Pas précédent"><i data-icon="previous"></i></button>
+          <input type="range" min="0" max="40" step="1" value="0" id="progress" aria-label="Étape du trajet">
+          <button class="bare" id="next" aria-label="Pas suivant" title="Pas suivant"><i data-icon="next"></i></button>
+          <output id="counter" for="progress"></output>
+        </div>
+        <label class="speed"><select id="speed" aria-label="Vitesse de lecture">
+          <option value="0.5">0,5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option>
+        </select><i data-icon="down"></i></label>
+      </div>
+      <div class="insight">
+        <i data-icon="compare"></i>
+        <span id="conclusion"></span>
+        <button id="variation" aria-pressed="false"></button>
+      </div>
+    </section>
+    <section id="resultats" hidden>
+      <div class="heading"><h1>Résultats sur les plans de test</h1></div>
+      <div id="summary"></div>
+      <div class="panel details">
+        <div class="detail-title">
+          <h2>Résultats par trajet</h2>
+          <label><select id="filter" aria-label="Filtrer les résultats">
+            <option value="all">Tous les trajets</option>
+            <option value="failed">Livraisons manquées</option>
+            <option value="rough">Colis fragile exposé</option>
+          </select><i data-icon="down"></i></label>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Plan</th><th>Quais</th><th>Graine</th><th>Consigne</th>
+          <th>Livraison</th><th>Pas</th><th>Secousses</th><th>Chocs</th><th>Trajet</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table></div>
+        <div class="pages"><button class="outline" id="backPage">Précédent</button><span id="pageNum"></span>
+          <button class="outline" id="forwardPage">Suivant</button></div>
+      </div>
+    </section>
+    <section id="methode" hidden>
+      <div class="heading"><h1>De la consigne au trajet</h1></div>
+      <div id="explanation"></div>
+    </section>
+  </main>
+  <script type="application/json" id="dataset">__EXPERIENCE__</script>
+  <script>/*REPLAY*/</script>
+</body>
+</html>
