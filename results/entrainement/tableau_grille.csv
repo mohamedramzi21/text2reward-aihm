@@ -1,0 +1,4 @@
+condition,entrainements,success_rate_moyenne,success_rate_ecart_type,steps_on_success_moyenne,steps_on_success_ecart_type,collisions_moyenne,collisions_ecart_type,cpu_seconds_moyenne,cpu_seconds_ecart_type
+A,5,0.95,0.018,5.04,0.039,1.936,0.731,124.62,10.137
+B,5,0.999,0.003,5.173,0.007,0.051,0.114,131.88,10.014
+C,5,0.999,0.001,5.17,0.018,0.026,0.057,168.12,10.155

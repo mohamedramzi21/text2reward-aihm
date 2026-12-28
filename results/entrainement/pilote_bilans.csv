@@ -1,0 +1,2 @@
+condition,seed,train_steps,success_rate,steps_on_success,collisions,cpu_seconds
+B,100,819200,0.9888,5.323,0.064,126.8
