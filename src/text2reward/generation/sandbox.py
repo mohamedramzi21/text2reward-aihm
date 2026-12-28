@@ -161,8 +161,8 @@ def _short_traceback() -> str:
     return f"{exc_type.__name__}: {exc_value} ({where})"
 
 
-def run_checks(source: str) -> dict:
-    """Charge le code et l'exécute sur les transitions types. Retourne un rapport."""
+def run_checks(source: str, transitions: dict | None = None) -> dict:
+    """Charge le code et l'exécute sur des transitions types (par défaut : la grille). Retourne un rapport."""
     report = {"ok": False, "errors": [], "values": {}, "ms_per_call": None}
     try:
         function = load_reward_from_source(source)
@@ -173,7 +173,8 @@ def run_checks(source: str) -> dict:
         report["errors"] = [f"Error while loading the code: {_short_traceback()}"]
         return report
 
-    transitions = build_test_transitions()
+    if transitions is None:
+        transitions = build_test_transitions()
     for name, (state, action, next_state, info) in transitions.items():
         snapshot = copy.deepcopy((state, next_state, info))
         try:
@@ -197,7 +198,7 @@ def run_checks(source: str) -> dict:
         report["values"][name] = value
 
     if not report["errors"]:
-        state, action, next_state, info = transitions["move_closer"]
+        state, action, next_state, info = next(iter(transitions.values()))
         start = time.perf_counter()
         for _ in range(TIMING_CALLS):
             function(state, action, next_state, info)

@@ -62,29 +62,21 @@ def call_llm(prompt: str | list[dict], model: str, max_tokens: int, temperature:
     return text, usage
 
 
-def generate_one(
-    instruction: str,
-    model: str,
-    max_tokens: int,
-    temperature: float | None,
-    run_id: str,
-) -> Path:
-    """Fait une génération complète et sauvegarde tous les artefacts. Retourne le dossier du run."""
-    prompt = build_zero_shot_prompt(instruction)
-    text, usage = call_llm(prompt, model, max_tokens, temperature)
+def generate_from_prompt(prompt: str, out_dir: Path, meta: dict, llm=call_llm) -> Path:
+    """Envoie un prompt et sauvegarde tous les artefacts dans out_dir.
 
-    out_dir = GENERATED_DIR / run_id
+    meta contient au moins model, max_tokens et temperature ; le reste est conservé tel quel.
+    """
+    text, usage = llm(prompt, meta["model"], meta["max_tokens"], meta["temperature"])
+
     out_dir.mkdir(parents=True, exist_ok=False)
     (out_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
     (out_dir / "response.md").write_text(text, encoding="utf-8")
 
     meta = {
-        "run_id": run_id,
+        "run_id": out_dir.name,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "instruction": instruction,
-        "model": model,
-        "max_tokens": max_tokens,
-        "temperature": temperature,
+        **meta,
         "anthropic_sdk": version("anthropic"),
         **usage,
     }
@@ -97,6 +89,18 @@ def generate_one(
 
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     return out_dir
+
+
+def generate_one(
+    instruction: str,
+    model: str,
+    max_tokens: int,
+    temperature: float | None,
+    run_id: str,
+) -> Path:
+    """Fait une génération complète et sauvegarde tous les artefacts. Retourne le dossier du run."""
+    meta = {"instruction": instruction, "model": model, "max_tokens": max_tokens, "temperature": temperature}
+    return generate_from_prompt(build_zero_shot_prompt(instruction), GENERATED_DIR / run_id, meta)
 
 
 def main() -> None:

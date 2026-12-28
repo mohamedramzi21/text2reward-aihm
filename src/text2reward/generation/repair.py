@@ -93,7 +93,7 @@ def total_tokens(attempts: list[Attempt]) -> dict:
     return {key: sum(usage[key] for usage in usages) for key in ("input_tokens", "output_tokens")}
 
 
-def repair_run(run_dir, max_attempts: int = DEFAULT_MAX_ATTEMPTS, llm=call_llm) -> dict:
+def repair_run(run_dir, max_attempts: int = DEFAULT_MAX_ATTEMPTS, llm=call_llm, check=validate_source) -> dict:
     """Corrige un run jusqu'à exécution sans erreur. Retourne (et sauvegarde) le bilan."""
     run_dir = Path(run_dir)
     out_dir = run_dir / "repair"
@@ -107,7 +107,7 @@ def repair_run(run_dir, max_attempts: int = DEFAULT_MAX_ATTEMPTS, llm=call_llm) 
     if reward_file.exists():
         source = reward_file.read_text(encoding="utf-8")
         (out_dir / "attempt_0_reward.py").write_text(source, encoding="utf-8")
-        first = Attempt(source, validate_source(source))
+        first = Attempt(source, check(source))
     else:
         first = Attempt(None, missing_code_report(meta.get("stop_reason")))
 
@@ -116,7 +116,7 @@ def repair_run(run_dir, max_attempts: int = DEFAULT_MAX_ATTEMPTS, llm=call_llm) 
         {"role": "assistant",
          "content": (run_dir / "response.md").read_text(encoding="utf-8").strip() or "(empty answer)"},
     ]
-    attempts = correction_loop(messages, first, validate_source, execution_feedback, meta, out_dir, max_attempts, llm)
+    attempts = correction_loop(messages, first, check, execution_feedback, meta, out_dir, max_attempts, llm)
 
     last = attempts[-1]
     if last.report["ok"] and len(attempts) > 1:
