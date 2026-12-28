@@ -15,8 +15,10 @@ consigne -> generation (LLM) -> récompense C --+
 | `generation/` | prompt, appel au LLM, exécution protégée, correction par retour d'exécution |
 | `variation/` | tests de propriétés et correction par contre-exemples |
 | `run_llm.py` | enchaîne toute la partie LLM |
+| `entrepot/` | récompenses de l'entrepôt : prompts, génération, retour humain, références expertes |
+| `training/` | entraînement PPO, évaluation, tableaux et courbes |
 
-L'entraînement et l'évaluation restent à écrire. Leur protocole est fixé dans `interfaces.md`.
+Le protocole est fixé dans `interfaces.md`, les résultats sont dans `entrainement.md`.
 
 ## Choix de conception
 

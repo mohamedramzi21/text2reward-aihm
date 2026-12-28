@@ -73,5 +73,5 @@ La récompense cumulée ne sert **jamais** à comparer A, B et C, car leurs éch
 ## 5. Protocole d'entraînement
 
 - PPO (stable-baselines3), mêmes hyperparamètres pour A, B et C, regroupés dans un seul fichier sous `configs/`.
-- Même budget de pas d'entraînement pour toutes les conditions (à fixer après un premier essai).
+- Même budget pour toutes les conditions : 819 200 pas, fixé par un essai pilote (`entrainement.md`).
 - 5 graines : 0, 1, 2, 3, 4.
