@@ -1,0 +1,10 @@
+Écris une fonction Python compute_reward(state, action, next_state, info) qui attribue un score fini à un déplacement du robot selon la consigne ci-dessous.
+
+Le robot rejoint un quai dans un entrepôt. Un pas déplace le robot vers le haut, la droite, le bas ou la gauche. En cas de collision avec un rayonnage ou un bord, il reste en place. Le sol irrégulier reste accessible à tous les robots.
+state et next_state contiennent la position agent_pos, la cible goal_pos, le compteur step et la distance minimale distance au quai en contournant les étagères. info["collision"] indique un choc, info["reached_goal"] la livraison et info["on_rough"] la présence du robot sur le sol irrégulier après le pas.
+Garde les mêmes termes de base pour les deux consignes afin de comparer l'effet du terrain. Récompense le progrès et la livraison, pénalise le temps et les collisions. La fonction est pure et sans import.
+
+Consigne de livraison
+{consigne}
+
+Pour la correction du colis fragile, exploite ce retour de simulation. Avec une pénalité de 4 par pas sur le sol irrégulier et une progression mesurée sur la distance en pas, l'agent oscille devant le sol irrégulier ou le traverse. Un détour utile allonge d'abord la distance en pas. Utilise le nouveau champ smooth_cost pour mesurer le progrès. Il donne le coût minimal restant au quai en comptant un par déplacement et quatre de plus par pas sur sol irrégulier. Conserve la même pénalité de terrain.
